@@ -95,6 +95,7 @@ function arc(cx: number, cy: number, r: number, a0: number, a1: number) {
 
 function GaugeImpl({ w, bundle, globals }: RenderProps) {
   const k = useMemo(() => runKpi(w, bundle, globals), [w, bundle, globals]);
+  const maskId = `g${useId().replace(/:/g, "")}`;
   const s = w.style;
   if (k.value === null) return <Empty title="Sin valor" hint="Ningún dato cumple los filtros actuales." />;
   const span = s.gaugeMax - s.gaugeMin || 1;
@@ -102,12 +103,25 @@ function GaugeImpl({ w, bundle, globals }: RenderProps) {
   const better = higherIsBetter(w);
   const cx = 100, cy = 92, r = 74;
   const a = Math.PI * (1 - t);
-  const [nx, ny] = polar(cx, cy, r - 10, a);
+  const [nx, ny] = polar(cx, cy, r, a); // centrado sobre el carril del arco
   const zones = ZONES(better);
+  const cap = 6 / r; // media anchura del trazo en radianes: las zonas llegan hasta donde llega el extremo redondeado
   return (
     <div className="flex size-full min-h-24 flex-col items-center justify-center">
       <svg viewBox="0 0 200 112" className="w-full max-w-[260px]" role="img" aria-label={`Medidor: ${formatValue(k.value, s.format)}`}>
-        {zones.map(([c, to], i) => { const p = i ? zones[i - 1][1] : 0; return <path key={i} d={arc(cx, cy, r, Math.PI * (1 - p), Math.PI * (1 - to))} stroke={c} strokeOpacity={0.28} strokeWidth={12} fill="none" strokeLinecap="butt" />; })}
+        <defs>
+          <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={200} height={112}>
+            <path d={arc(cx, cy, r, Math.PI, 0)} stroke="#fff" strokeWidth={12} fill="none" strokeLinecap="round" />
+          </mask>
+        </defs>
+        <g mask={`url(#${maskId})`}>
+          {zones.map(([c, to], i) => {
+            const p = i ? zones[i - 1][1] : 0;
+            const from = Math.PI * (1 - p) + (i === 0 ? cap : 0);
+            const end = Math.PI * (1 - to) - (i === zones.length - 1 ? cap : 0);
+            return <path key={i} d={arc(cx, cy, r, from, end)} stroke={c} strokeOpacity={0.28} strokeWidth={12} fill="none" strokeLinecap="butt" />;
+          })}
+        </g>
         <path d={arc(cx, cy, r, Math.PI, a)} stroke={zones.find(([, to]) => t <= to)?.[0] ?? "#30d158"} strokeWidth={12} fill="none" strokeLinecap="round" />
         <circle cx={nx} cy={ny} r={5} fill="#fff" />
         <text x={cx - r} y={cy + 14} textAnchor="middle" fontSize={9} fill="#7c7c88">{s.gaugeMin}</text>
