@@ -9,3 +9,7 @@ Construimos una web app con:
 - Antes de editar código, verifica que `.ai-lock` no contenga `LOCKED_BY_DEEPSEEK`.
 - Lee `.ai-sync.md` al iniciar cada tarea para revisar el análisis del esquema CSV o planes de DeepSeek.
 - Tú eres el ejecutor principal: creas componentes, instalas dependencias y verificas que `npm run build` pase sin errores.
+
+## Regla estricta de Git
+- Todo commit debe tener como único autor a `sebas-archive <sebastianmeneses2456@gmail.com>`.
+- PROHIBIDO añadir trailers como `Co-Authored-By` o menciones de IA en los mensajes de commit.
