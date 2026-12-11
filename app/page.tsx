@@ -20,14 +20,23 @@ export default function Home() {
   const exp = per.map((a) => (a.length ? median(a) : NaN));
 
   const series: DashboardData["series"] = [];
+  const gaps: [number, number][] = [];
   buckets.forEach((b, i) => {
-    if (i > 0 && b.t - buckets[i - 1].t > 900) series.push({ t: buckets[i - 1].t + 300, avg: null, exp: null });
+    if (i > 0 && b.t - buckets[i - 1].t > 900) {
+      series.push({ t: buckets[i - 1].t + 300, avg: null, exp: null });
+      gaps.push([buckets[i - 1].t + 300, b.t]);
+    }
     const e = exp[slot(b.t)];
     series.push({ t: b.t, avg: Math.round(b.avg), exp: Number.isNaN(e) ? null : Math.round(e) });
   });
 
+  // Cobertura = tiempo con lecturas (10 s cada una) sobre el rango total
+  const coverage = Math.min(100, ((s.points * 10) / (s.to - s.from)) * 100);
+
   const data: DashboardData = {
     series,
+    gaps,
+    coverage,
     days: dailyStats,
     hours: hourlyProfile.filter((h) => h.avg > 0),
     incidents,

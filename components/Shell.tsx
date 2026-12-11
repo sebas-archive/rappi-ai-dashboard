@@ -10,7 +10,7 @@ export default function Shell({ data }: { data: DashboardData }) {
   return (
     <div className="flex min-h-screen">
       <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8">
-        <Dashboard data={data} chatOpen={chatOpen} onToggleChat={() => setChatOpen((o) => !o)} />
+        <Dashboard data={data} logoSrc={null} focusRequest={null} chatOpen={chatOpen} onToggleChat={() => setChatOpen((o) => !o)} />
       </main>
       <Chatbot open={chatOpen} onClose={() => setChatOpen(false)} />
     </div>

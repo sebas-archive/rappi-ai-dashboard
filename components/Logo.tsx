@@ -1,15 +1,24 @@
-/** Marca propia de "Rappi Ops": insignia coral con un pin de tienda. No reproduce el logotipo oficial. */
-export default function Logo({ size = 36 }: { size?: number }) {
+import { cn } from "@/lib/cn";
+
+/** Wordmark «Rappi» (SVG sin modificar; solo se muestra si el archivo existe en `public/brand/logo/`). Conserva proporciones. */
+export default function RappiLogo({ src, variant = "full", className }: { src: string | null; variant?: "full" | "mark"; className?: string }) {
+  if (!src) return null;
   return (
-    <span
-      className="relative grid shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#ff6a47] to-[#ff2d0a] shadow-[0_0_24px_-4px_rgba(255,68,31,0.7)]"
-      style={{ width: size, height: size }}
-      aria-hidden
-    >
-      <svg width={size * 0.58} height={size * 0.58} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" />
-        <path d="M8.8 10.2h6.4M9.5 10.2v2.4h5v-2.4" />
-      </svg>
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- SVG sin transformar, conserva proporciones
+    <img src={src} alt="Rappi" draggable={false} className={cn("w-auto select-none object-contain", variant === "mark" ? "h-8" : "h-7", className)} />
+  );
+}
+
+export const MUSTACHE_SRC = "/brand/icons/rappi-mustache-app-icon.jpg";
+
+/**
+ * Isotipo del bigote: icono de app (JPG 200×200, ráster). Se muestra cuadrado con esquinas redondeadas
+ * como el icono de iOS/macOS; `size` ≤ 100 para no ampliarlo por encima de su resolución nativa.
+ */
+export function RappiMustache({ size = 32, className }: { size?: number; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- ráster original sin procesar
+    <img src={MUSTACHE_SRC} alt="" aria-hidden width={size} height={size} draggable={false}
+      className={cn("select-none object-cover shadow-[0_6px_16px_-6px_rgba(255,68,31,0.7),inset_0_0_0_0.5px_rgba(255,255,255,0.25)]", className)} style={{ width: size, height: size, borderRadius: size * 0.225 }} />
   );
 }
