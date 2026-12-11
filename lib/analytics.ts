@@ -160,3 +160,8 @@ export function windowStats(hour: number, day?: string) {
 }
 
 export const DAYS = dailyStats.map((d) => d.day);
+
+/** Nivel "esperado" (mediana de la curva típica del mismo minuto del día) para un instante dado. */
+export function baselineAt(ts: number): number {
+  return baseline[minuteOfDay(ts)];
+}
