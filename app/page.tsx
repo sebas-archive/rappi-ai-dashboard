@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import Shell from "@/components/Shell";
 import type { DashboardData } from "@/components/Dashboard";
 import { bucketize, dailyStats, hourlyProfile, incidents, summary } from "@/lib/analytics";
@@ -9,6 +11,12 @@ const median = (a: number[]) => {
   const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
+
+/** Logo oficial: solo se usa si el archivo existe en public/brand/logo/. Nunca se genera ni se sustituye. */
+function findLogo() {
+  const f = ["svg", "png", "webp"].map((e) => `brand/logo/rappi-logo.${e}`).find((x) => fs.existsSync(path.join(process.cwd(), "public", x)));
+  return f ? `/${f}` : null;
+}
 
 export default function Home() {
   const s = summary();
@@ -45,5 +53,5 @@ export default function Home() {
       incidents: s.incidents, downMinutes: s.downMinutes, from: s.from, to: s.to, points: s.points,
     },
   };
-  return <Shell data={data} />;
+  return <Shell data={data} logoSrc={findLogo()} />;
 }
