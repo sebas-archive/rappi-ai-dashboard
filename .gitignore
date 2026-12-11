@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code / agentes (worktrees locales, ~700 MB)
+/.claude/
+
+# protocolo multi-agente local (también en .git/info/exclude)
+.ai-lock
+.ai-sync.md
+
+# permitir la plantilla de variables de entorno
+!.env.example
+
+# derivado de data/*.csv; se regenera con docs/analysis/scripts/01_parse.py
+/docs/analysis/data/series.csv
